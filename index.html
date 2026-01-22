@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chai Ka Faisla</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+            color: #ffd700;
+        }
+
+        /* Input Section with Glassmorphism */
+        .input-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .input-section input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        .input-section input::placeholder {
+            color: #ccc;
+        }
+        .input-section button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(45deg, #ffd700, #00d4ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .input-section button:hover {
+            transform: scale(1.05);
+        }
+        .names-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .name-badge {
+            background: linear-gradient(45deg, #ffd700, #00d4ff);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .name-badge button {
+            background: none;
+            border: none;
+            color: #000;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Spin Wheel */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
+            100% { box-shadow: 0 0 30px rgba(0, 212, 255, 1); }
+        }
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ffd700, #00d4ff);
+            border-radius: 50%;
+            z-index: 2;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #000;
+        }
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            z-index: 3;
+        }
+
+        /* Dhaba Truth or Dare Section */
+        .dhaba-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .dhaba-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+            color: #ffd700;
+        }
+        .dhaba-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .dhaba-buttons button {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #ffd700, #00d4ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .dhaba-buttons button:hover {
+            transform: scale(1.05);
+        }
+        .dhaba-display {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+            font-size: 1.2rem;
+            color: #fff;
+            animation: none;
+        }
+        .dhaba-display.show {
+            opacity: 1;
+        }
+        @keyframes glowText {
+            0% { text-shadow: 0 0 5px #ffd700; }
+            50% { text-shadow: 0 0 20px #ffd700, 0 0 30px #00d4ff; }
+            100% { text-shadow: 0 0 5px #ffd700; }
+        }
+        .dhaba-display.glow {
+            animation: glowText 1s ease-in-out;
+        }
+
+        /* Popup */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .popup-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            max-width: 300px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .popup h2 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        .popup p {
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+        .popup button {
+            background: linear-gradient(45deg, #ffd700, #00d4ff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .dhaba-section h2 {
+                font-size: 1.5rem;
+            }
+            .dhaba-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Chai Ka Faisla</h1>
+    
+    <div class="input-section">
+        <input type="text" id="nameInput" placeholder="Enter friend's name">
+        <button id="addBtn">Add Name</button>
+        <div class="names-list" id="namesList"></div>
+    </div>
+    
+    <div class="wheel-container">
+        <div class="pointer">☕</div>
+        <div class="wheel" id="wheel"></div>
+    </div>
+    
+    <div class="dhaba-section">
+        <h2>Dhaba Truth or Dare</h2>
+        <div class="dhaba-buttons">
+            <button id="truthBtn">Truth</button>
+            <button id="dareBtn">Dare</button>
+        </div>
+        <div id="dhabaDisplay" class="dhaba-display"></div>
+    </div>
+    
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <h2 id="resultName"></h2>
+            <p id="beizzati"></p>
+            <button id="closePopup">Okay</button>
+        </div>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('nameInput');
+        const addBtn = document.getElementById('addBtn');
+        const namesList = document.getElementById('namesList');
+        const wheel = document.getElementById('wheel');
+        const popup = document.getElementById('popup');
+        const resultName = document.getElementById('resultName');
+        const beizzati = document.getElementById('beizzati');
+        const closePopup = document.getElementById('closePopup');
+
+        let names = [];
+        const beizzatiRemarks = [
+            "Ye toh beizzati hai, bhai! Ab chai pehle se zyada meethi lagegi!",
+            "Arre waah, aaj ka hero! Par yaad rakhna, next time tu treat dega!",
+            "Chai ki taraf se? Matlab tu hi chai banayega ab!",
+            "Beizzati ki hadd! Ab sabko pata chal gaya kaun hai asli chai lover!",
+            "Aaj ki chai teri taraf se? Okay, par kal ki meri taraf se!"
+        ];
+
+        function updateWheel() {
+            if (names.length === 0) {
+                wheel.style.background = 'conic-gradient(#333 0deg 360deg)';
+                return;
+            }
+            const segmentAngle = 360 / names.length;
+            let gradient = '';
+            const colors = ['#ffd700', '#00d4ff', '#ff4500', '#32cd32', '#ff1493'];
+            names.forEach((name, index) => {
+                const start = index * segmentAngle;
+                const end = (index + 1) * segmentAngle;
+                const color = colors[index % colors.length];
+                gradient += `${color} ${start}deg ${end}deg, `;
+            });
+            gradient = gradient.slice(0, -2);
+            wheel.style.background = `conic-gradient(${gradient})`;
+        }
+
+        function addName() {
+            const name = nameInput.value.trim();
+            if (name && !names.includes(name)) {
+                names.push(name);
+                const badge = document.createElement('div');
+                badge.className = 'name-badge';
+                badge.innerHTML = `${name} <button onclick="removeName('${name}')">&times;</button>`;
+                namesList.appendChild(badge);
+                nameInput.value = '';
+                updateWheel();
+            }
+        }
+
+        function removeName(name) {
+            names = names.filter(n => n !== name);
+            const badges = namesList.querySelectorAll('.name-badge');
+            badges.forEach(badge => {
+                if (badge.textContent.includes(name)) {
+                    badge.remove();
+                }
+            });
+            updateWheel();
+        }
+
+                function spinWheel() {
+                    if (names.length === 0) return;
+                    const randomIndex = Math.floor(Math.random() * names.length);
+                    const segmentAngle = 360 / names.length;
+                    const finalAngle = -(randomIndex * segmentAngle + segmentAngle / 2) + 360;
+                    wheel.style.transform = `rotate(${finalAngle}deg)`;
+                    setTimeout(() => {
+                        resultName.textContent = names[randomIndex];
+                        beizzati.textContent = beizzatiRemarks[Math.floor(Math.random() * beizzatiRemarks.length)];
+                        popup.style.display = 'flex';
+                    }, 2000);
+                }
+        
+                addBtn.addEventListener('click', addName);
+                nameInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') addName();
+                });
+                wheel.addEventListener('click', spinWheel);
+                closePopup.addEventListener('click', () => {
+                    popup.style.display = 'none';
+                });
+        
+                const truthQuestions = [
+                    "Kitni baar teri crush ne tujhe ignore kiya hai?",
+                    "Kaunsa jhooth tu regularly bolte ho?",
+                    "Teri sabse badi secret kya hai?",
+                    "Tuny pehli dafa muthi kab mari?",
+                    "tu khud ko kya smjhta hai?",
+                    "Hamare group mein sab se bara kanjoos (miser) kaun hai jo hamesha paise nikalne ke waqt bathroom chala jata hai?",
+                    "Tune kabhi hotel par bina paise diye bhagne ka socha hai?",
+                    "Sab se ganda dimaag (dirty mind) is waqt kis ka chal raha hai?",
+                    "Tune kabhi kisi dost ki bandi/banday ko 'check' karne ki koshish ki hai?"
+                
+                ];
+        
+                const dareList = [
+                    
+                    "Agle person se bolo ki tu uska biggest fan hai!",
+                    "Apne mom ko text kar 'I love you' with 10 emojis!",
+                    "The Waiter Challenge: Waiter ko bulao aur usay kaho \"Bhai aap bohot pyare lag rahe ho\"",
+                    "The Voice Note: Apni crush ko ek voice note bhejo jis mein sirf \"Chai piyogi?\" bolo aur phone table par rakh do.",
+                    "The Accent: Agli 10 minute tak sirf \"Posh British\" ya \"Pure Sindhi\" accent mein baat karo, ek lafz bhi Urdu/Hindi nahi bolna.",
+                    "The Handshake: Dhabe par kisi ajnabi (stranger) ke paas jao, hath milao aur kaho \"Maula Khush Rakhe\" aur wapis aa jao.",
+                    "The Serious Inquiry: Waiter ko bulao aur bohot serious shakal bana kar poocho, \"Bhai, is chai mein patti (tea leaves) asli hain ya drakht (tree) se tori hain?\"",
+                    "The Photographer: Kisi ajnabi ke paas jao aur kaho, \"Bhai meri aur is chai ki cup ki aik 'aesthetic' photo khench dein, memories banani hain.\"",
+                    "The Random Call: Apne contact list mein 15th number par jo banda hai usay call karo aur sirf ye bolo, \"Bhai, chai tayyar hai, bas tumhara intezar hai\" aur phone kaat do."
+                ];
+        
+                document.getElementById('truthBtn').addEventListener('click', () => {
+                    const question = truthQuestions[Math.floor(Math.random() * truthQuestions.length)];
+                    const display = document.getElementById('dhabaDisplay');
+                    display.textContent = question;
+                    display.classList.add('show', 'glow');
+                    setTimeout(() => display.classList.remove('glow'), 1000);
+                });
+        
+                document.getElementById('dareBtn').addEventListener('click', () => {
+                    const dare = dareList[Math.floor(Math.random() * dareList.length)];
+                    const display = document.getElementById('dhabaDisplay');
+                    display.textContent = dare;
+                    display.classList.add('show', 'glow');
+                    setTimeout(() => display.classList.remove('glow'), 1000);
+                });
+        
+                updateWheel();
+            </script>
+        </body>
+        </html>
